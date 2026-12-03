@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/auth :: authShell(~{::title}, ~{::section})}">
+<head><title th:text="#{auth.reset.title}">Nouveau mot de passe</title></head>
+<body>
+<section>
+    <h1 th:text="#{auth.reset.title}">Nouveau mot de passe</h1>
+    <p class="sub" th:text="#{auth.reset.subtitle}">Choisissez un mot de passe robuste.</p>
+
+    <div th:if="${invalidToken}">
+        <div class="alert alert-danger" th:text="#{auth.reset.invalid}">Lien invalide</div>
+        <a class="btn btn-cta" th:href="@{/forgot-password}" th:text="#{auth.forgot.submit}">Nouvelle demande</a>
+    </div>
+
+    <form th:unless="${invalidToken}" th:action="@{/reset-password}" th:object="${resetForm}" method="post" novalidate>
+        <input type="hidden" th:field="*{token}">
+        <div class="input-icon mb-1">
+            <i class="bi bi-lock-fill lead-icon"></i>
+            <input type="password" class="form-control" id="password" th:field="*{password}" th:placeholder="#{auth.newpassword}" th:errorclass="is-invalid" autocomplete="new-password" data-pw-new autofocus>
+            <button type="button" class="toggle-pw" data-toggle-password="password" th:title="#{ui.password.show}"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback" th:errors="*{password}"></div>
+        </div>
+        <div class="pw-meter" id="pwMeter"><span></span></div>
+        <div class="pw-label" id="pwLabel" th:attr="data-weak=#{pwd.weak},data-medium=#{pwd.medium},data-strong=#{pwd.strong}"></div>
+        <ul class="pw-rules mb-3">
+            <li data-rule="length"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.length}">8</span></li>
+            <li data-rule="upper"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.upper}">A</span></li>
+            <li data-rule="lower"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.lower}">a</span></li>
+            <li data-rule="digit"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.digit}">1</span></li>
+        </ul>
+        <div class="input-icon mb-1">
+            <i class="bi bi-shield-lock-fill lead-icon"></i>
+            <input type="password" class="form-control" th:field="*{confirmPassword}" th:placeholder="#{auth.confirm}" th:errorclass="is-invalid" autocomplete="new-password" data-pw-confirm>
+            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+        </div>
+        <div class="pw-label mb-2" id="pwMatch" th:attr="data-ok=#{pwd.match},data-ko=#{pwd.nomatch}"></div>
+        <div class="auth-links">
+            <a th:href="@{/login}"><i class="bi bi-arrow-left"></i> <span th:text="#{auth.forgot.back}">Retour</span></a>
+            <button type="submit" class="btn btn-cta"><i class="bi bi-check2-circle"></i> <span th:text="#{auth.reset.submit}">Changer</span></button>
+        </div>
+    </form>
+</section>
+</body>
+</html>

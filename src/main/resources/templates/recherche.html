@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{search.title}">Recherche</title></head>
+<body>
+<section>
+    <div class="page-head"><h1 th:text="#{search.title}">Rechercher une formation</h1></div>
+    <form th:action="@{/recherche}" method="get" class="panel form-panel mb-4" style="max-width:none">
+        <input type="hidden" name="lancer" value="1">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-5">
+                <label class="form-label" for="themeId" th:text="#{field.theme}">Thème</label>
+                <select id="themeId" name="themeId" class="form-select">
+                    <option value="" th:text="#{search.allThemes}">Tous les thèmes</option>
+                    <option th:each="t : ${themes}" th:value="${t.id}" th:text="${t.theme}" th:selected="${themeId != null and themeId == t.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label" for="du" th:text="#{field.from}">Du</label>
+                <input type="date" id="du" name="du" class="form-control" th:value="${du}">
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label" for="au" th:text="#{field.to}">Au</label>
+                <input type="date" id="au" name="au" class="form-control" th:value="${au}">
+            </div>
+            <div class="col-lg-1 d-grid">
+                <button type="submit" class="btn btn-primary" th:title="#{btn.search}"><i class="bi bi-search"></i></button>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${resultats != null}">
+        <h2 class="section-title mt-0" th:text="#{search.results(${#lists.size(resultats)})}">0 session(s)</h2>
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{field.description}">Description</th><th th:text="#{field.theme}">Thème</th>
+                        <th th:text="#{field.from}">Du</th><th th:text="#{field.to}">Au</th><th th:text="#{field.trainer}">Formateur</th>
+                        <th th:text="#{field.enrolled}">Inscrits</th><th th:text="#{field.status}">Statut</th><th></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${resultats}">
+                        <td class="fw-semibold" th:text="${s.description}"></td>
+                        <td th:text="${s.theme.theme}"></td>
+                        <td th:text="${#temporals.format(s.dateDebut, 'dd MMM yyyy')}"></td>
+                        <td th:text="${#temporals.format(s.dateFin, 'dd MMM yyyy')}"></td>
+                        <td th:text="${s.formateur != null} ? ${s.formateur.nomComplet} : '-'"></td>
+                        <td><span class="badge-soft gray" th:text="${#lists.size(s.inscriptions)}">0</span></td>
+                        <td><th:block th:replace="~{fragments/parts :: statut(${s})}"></th:block></td>
+                        <td class="table-actions"><a class="btn-icon" th:href="@{/sessions/voir/{id}(id=${s.id})}" th:title="#{btn.details}"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(resultats)}"><td colspan="8" class="empty" th:text="#{search.none}">Aucun résultat</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{theme.title}">Thèmes</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{theme.title}">Gestion des thèmes</h1>
+        <a class="btn btn-primary" th:href="@{/themes/nouveau}"><i class="bi bi-plus-lg"></i> <span th:text="#{theme.new}">Nouveau thème</span></a>
+    </div>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="search-box"><i class="bi bi-search"></i><input type="search" class="form-control" data-table-filter="#tbl" th:placeholder="#{common.filter}"></div>
+            <span class="badge-soft blue" th:text="${#lists.size(themes)}">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table" id="tbl">
+                <thead><tr>
+                    <th th:text="#{field.theme}">Thème</th><th th:text="#{field.keywords}">Mots-clés</th>
+                    <th th:text="#{field.sessionsCount}">Sessions</th><th class="table-actions" th:text="#{common.actions}">Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="t : ${themes}" data-row>
+                    <td class="fw-semibold" th:text="${t.theme}"></td>
+                    <td th:text="${t.motsCles}"></td>
+                    <td><span class="badge-soft gray" th:text="${#lists.size(t.sessions)}">0</span></td>
+                    <td class="table-actions">
+                        <a class="btn-icon" th:href="@{/themes/{id}/modifier(id=${t.id})}" th:title="#{btn.edit}"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/themes/{id}/supprimer(id=${t.id})}" method="post" th:attr="data-confirm=#{common.confirmDelete}">
+                            <button type="submit" class="btn-icon danger" th:title="#{btn.delete}"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(themes)}"><td colspan="4" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

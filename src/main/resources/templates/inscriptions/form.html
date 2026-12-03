@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{enroll.new}">Nouvelle inscription</title></head>
+<body>
+<section>
+    <div class="page-head"><h1 th:text="#{enroll.new}">Nouvelle inscription</h1></div>
+    <form th:action="@{/inscriptions/enregistrer}" th:object="${inscription}" method="post" class="panel form-panel" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="apprenant" th:text="#{field.learner}">Apprenant</label>
+            <select id="apprenant" class="form-select" th:field="*{apprenant.id}" th:classappend="${#fields.hasErrors('apprenant')} ? 'is-invalid'">
+                <option value="" th:text="#{common.select}">-- Choisir --</option>
+                <option th:each="a : ${apprenants}" th:value="${a.id}" th:text="${a.nomComplet + ' (' + a.numero + ')'}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('apprenant')}" th:errors="*{apprenant}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="session" th:text="#{field.session}">Session</label>
+            <select id="session" class="form-select" th:field="*{session.id}" th:classappend="${#fields.hasErrors('session')} ? 'is-invalid'">
+                <option value="" th:text="#{common.select}">-- Choisir --</option>
+                <option th:each="s : ${sessions}" th:value="${s.id}"
+                        th:text="${s.description + ' (' + #temporals.format(s.dateDebut, 'dd/MM/yyyy') + ' - ' + #temporals.format(s.dateFin, 'dd/MM/yyyy') + ')'}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('session')}" th:errors="*{session}"></div>
+        </div>
+        <div th:replace="~{fragments/forms :: date('dateInscription','field.enrollmentDate')}"></div>
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> <span th:text="#{btn.enroll}">Inscrire</span></button>
+            <a class="btn btn-outline-secondary" th:href="@{/inscriptions}" th:text="#{btn.cancel}">Annuler</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{session.title}">Sessions</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{session.title}">Gestion des sessions</h1>
+        <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/sessions/nouveau}"><i class="bi bi-plus-lg"></i> <span th:text="#{session.new}">Nouvelle session</span></a>
+    </div>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="search-box"><i class="bi bi-search"></i><input type="search" class="form-control" data-table-filter="#tbl" th:placeholder="#{common.filter}"></div>
+            <span class="badge-soft blue" th:text="${#lists.size(sessions)}">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table" id="tbl">
+                <thead><tr>
+                    <th th:text="#{field.description}">Description</th><th th:text="#{field.theme}">Thème</th>
+                    <th th:text="#{field.from}">Du</th><th th:text="#{field.to}">Au</th><th th:text="#{field.trainer}">Formateur</th>
+                    <th th:text="#{field.enrolled}">Inscrits</th><th th:text="#{field.status}">Statut</th><th class="table-actions" th:text="#{common.actions}">Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="s : ${sessions}" data-row>
+                    <td class="fw-semibold" th:text="${s.description}"></td>
+                    <td th:text="${s.theme.theme}"></td>
+                    <td th:text="${#temporals.format(s.dateDebut, 'dd MMM yyyy')}"></td>
+                    <td th:text="${#temporals.format(s.dateFin, 'dd MMM yyyy')}"></td>
+                    <td th:text="${s.formateur != null} ? ${s.formateur.nomComplet} : '-'"></td>
+                    <td><span class="badge-soft gray" th:text="${#lists.size(s.inscriptions)}">0</span></td>
+                    <td><th:block th:replace="~{fragments/parts :: statut(${s})}"></th:block></td>
+                    <td class="table-actions">
+                        <a class="btn-icon" th:href="@{/sessions/voir/{id}(id=${s.id})}" th:title="#{btn.details}"><i class="bi bi-eye"></i></a>
+                        <th:block sec:authorize="hasRole('ADMIN')">
+                            <a class="btn-icon" th:href="@{/sessions/{id}/modifier(id=${s.id})}" th:title="#{btn.edit}"><i class="bi bi-pencil"></i></a>
+                            <form class="d-inline" th:action="@{/sessions/{id}/supprimer(id=${s.id})}" method="post" th:attr="data-confirm=#{common.confirmDelete}">
+                                <button type="submit" class="btn-icon danger" th:title="#{btn.delete}"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessions)}"><td colspan="8" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

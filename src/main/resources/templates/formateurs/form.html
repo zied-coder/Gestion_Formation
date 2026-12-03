@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="${formateur.id == null} ? #{trainer.new} : #{trainer.edit}">Formateur</title></head>
+<body>
+<section>
+    <div class="page-head"><h1 th:text="${formateur.id == null} ? #{trainer.new} : #{trainer.edit}">Formateur</h1></div>
+    <form th:action="@{/formateurs/enregistrer}" th:object="${formateur}" method="post" class="panel form-panel" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+        <div class="row">
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: text('cin','field.cin')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: email('email','field.email')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: text('prenom','field.firstname')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: text('nom','field.lastname')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: date('dateNaissance','field.birthdate')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: date('datePremiereFormation','field.firstTraining')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: text('grade','field.grade')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{fragments/forms :: text('fonction','field.function')}"></div></div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> <span th:text="#{btn.save}">Enregistrer</span></button>
+            <a class="btn btn-outline-secondary" th:href="@{/formateurs}" th:text="#{btn.cancel}">Annuler</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/auth :: authShell(~{::title}, ~{::section})}">
+<head><title th:text="#{auth.login.title}">Connexion</title></head>
+<body>
+<section>
+    <h1 th:text="#{auth.login.title}">Se connecter</h1>
+    <p class="sub" th:text="#{auth.login.subtitle}">Administrateur / Formateur / Apprenant</p>
+
+    <div class="alert alert-danger" th:if="${param.error}" th:text="#{auth.error}"></div>
+    <div class="alert alert-danger" th:if="${param.locked}" th:text="#{auth.locked}"></div>
+    <div class="alert alert-danger" th:if="${param.captcha}" th:text="#{auth.captcha}"></div>
+    <div class="alert alert-info" th:if="${param.logout}" th:text="#{auth.logout}"></div>
+    <div class="alert alert-success" th:if="${param.registered}" th:text="#{auth.registered}"></div>
+    <div class="alert alert-success" th:if="${param.reset}" th:text="#{auth.reset.done}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="input-icon">
+            <i class="bi bi-person-fill lead-icon"></i>
+            <input type="text" name="username" class="form-control" th:placeholder="#{auth.username}" autocomplete="username" required autofocus>
+        </div>
+        <div class="input-icon">
+            <i class="bi bi-lock-fill lead-icon"></i>
+            <input type="password" id="password" name="password" class="form-control" th:placeholder="#{auth.password}" autocomplete="current-password" required>
+            <button type="button" class="toggle-pw" data-toggle-password="password" th:title="#{ui.password.show}"><i class="bi bi-eye"></i></button>
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="remember-me" id="remember-me">
+            <label class="form-check-label" for="remember-me" th:text="#{auth.remember}">Se souvenir de moi</label>
+        </div>
+
+        <div class="cf-turnstile" th:if="${turnstileEnabled}" th:attr="data-sitekey=${turnstileSiteKey}" data-theme="auto"></div>
+
+        <div class="auth-links">
+            <a th:href="@{/forgot-password}" th:text="#{auth.forgot.link}">Mot de passe oublié ?</a>
+            <button type="submit" class="btn btn-cta"><i class="bi bi-box-arrow-in-right"></i> <span th:text="#{auth.login.submit}">Se connecter</span></button>
+        </div>
+    </form>
+
+    <p class="mt-4 mb-0">
+        <span class="text-muted" th:text="#{auth.noaccount}">Pas encore de compte ?</span>
+        <a class="fw-semibold" th:href="@{/register}" th:text="#{auth.register.link}">Créer un compte</a>
+    </p>
+
+    <div class="demo-box">
+        <strong th:text="#{auth.demo}">Comptes de démonstration</strong><br>
+        <code>admin</code> / <code>admin123</code> &nbsp;·&nbsp; <code>user</code> / <code>user123</code>
+    </div>
+    <div class="secure-note"><i class="bi bi-shield-lock-fill"></i><span th:text="#{auth.secured}">Connexion protégée</span></div>
+</section>
+</body>
+</html>

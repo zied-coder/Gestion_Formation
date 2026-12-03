@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{trainer.title}">Formateurs</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{trainer.title}">Gestion des formateurs</h1>
+        <a class="btn btn-primary" th:href="@{/formateurs/nouveau}"><i class="bi bi-plus-lg"></i> <span th:text="#{trainer.new}">Nouveau formateur</span></a>
+    </div>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="search-box"><i class="bi bi-search"></i><input type="search" class="form-control" data-table-filter="#tbl" th:placeholder="#{common.filter}"></div>
+            <span class="badge-soft blue" th:text="${#lists.size(formateurs)}">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table" id="tbl">
+                <thead><tr>
+                    <th th:text="#{field.trainer}">Formateur</th><th th:text="#{field.cin}">CIN</th><th th:text="#{field.email}">Email</th>
+                    <th th:text="#{field.grade}">Grade</th><th th:text="#{field.function}">Fonction</th><th class="table-actions" th:text="#{common.actions}">Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="f : ${formateurs}" data-row>
+                    <td><div class="d-flex align-items-center">
+                        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(f.prenom, 0, 1) + #strings.substring(f.nom, 0, 1))}">AB</span>
+                        <span class="fw-semibold" th:text="${f.prenom + ' ' + f.nom}"></span>
+                    </div></td>
+                    <td th:text="${f.cin}"></td>
+                    <td th:text="${f.email}"></td>
+                    <td th:text="${f.grade}"></td>
+                    <td th:text="${f.fonction}"></td>
+                    <td class="table-actions">
+                        <a class="btn-icon" th:href="@{/formateurs/{id}/modifier(id=${f.id})}" th:title="#{btn.edit}"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/formateurs/{id}/supprimer(id=${f.id})}" method="post" th:attr="data-confirm=#{common.confirmDelete}">
+                            <button type="submit" class="btn-icon danger" th:title="#{btn.delete}"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(formateurs)}"><td colspan="6" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

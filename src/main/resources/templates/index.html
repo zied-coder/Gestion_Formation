@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{nav.home}">Accueil</title></head>
+<body>
+<section>
+    <div class="hero mb-4">
+        <span class="eyebrow" th:text="#{home.eyebrow}">Accueil</span>
+        <h1 th:text="#{home.title}">Application de gestion des formations</h1>
+        <p th:text="#{home.subtitle}">Sous-titre</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-xl-3"><div class="panel stat-card"><span class="stat-icon s1"><i class="bi bi-people-fill"></i></span><div><div class="stat-number" th:text="${nbApprenants}">0</div><div class="stat-label" th:text="#{home.stats.learners}">Apprenants</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="panel stat-card"><span class="stat-icon s2"><i class="bi bi-tags-fill"></i></span><div><div class="stat-number" th:text="${nbThemes}">0</div><div class="stat-label" th:text="#{home.stats.themes}">Thèmes</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="panel stat-card"><span class="stat-icon s3"><i class="bi bi-calendar-event-fill"></i></span><div><div class="stat-number" th:text="${nbSessions}">0</div><div class="stat-label" th:text="#{home.stats.sessions}">Sessions</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="panel stat-card"><span class="stat-icon s4"><i class="bi bi-journal-check"></i></span><div><div class="stat-number" th:text="${nbInscriptions}">0</div><div class="stat-label" th:text="#{home.stats.enrollments}">Inscriptions</div></div></div></div>
+    </div>
+
+    <h2 class="section-title" th:text="#{home.quick}">Accès rapide</h2>
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4">
+            <a class="feature-card primary" th:href="@{/recherche}">
+                <div class="feature-icon"><i class="bi bi-search"></i></div>
+                <h3 th:text="#{home.btn.search}">Rechercher une formation</h3>
+                <p th:text="#{home.desc.search}">Description</p>
+                <span class="go"><span th:text="#{home.open}">Ouvrir</span> <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4" sec:authorize="hasRole('ADMIN')">
+            <a class="feature-card" th:href="@{/apprenants}">
+                <div class="feature-icon"><i class="bi bi-people"></i></div>
+                <h3 th:text="#{home.btn.learners}">Gestion des apprenants</h3>
+                <p th:text="#{home.desc.learners}">Description</p>
+                <span class="go"><span th:text="#{home.open}">Ouvrir</span> <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4" sec:authorize="hasRole('ADMIN')">
+            <a class="feature-card" th:href="@{/themes}">
+                <div class="feature-icon"><i class="bi bi-tags"></i></div>
+                <h3 th:text="#{home.btn.themes}">Gestion des thèmes</h3>
+                <p th:text="#{home.desc.themes}">Description</p>
+                <span class="go"><span th:text="#{home.open}">Ouvrir</span> <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <a class="feature-card" th:href="@{/sessions}">
+                <div class="feature-icon"><i class="bi bi-calendar-event"></i></div>
+                <h3 th:text="#{home.btn.sessions}">Gestion des sessions</h3>
+                <p th:text="#{home.desc.sessions}">Description</p>
+                <span class="go"><span th:text="#{home.open}">Ouvrir</span> <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4" sec:authorize="hasRole('ADMIN')">
+            <a class="feature-card" th:href="@{/inscriptions}">
+                <div class="feature-icon"><i class="bi bi-journal-check"></i></div>
+                <h3 th:text="#{home.btn.enrollments}">Inscriptions</h3>
+                <p th:text="#{home.desc.enrollments}">Description</p>
+                <span class="go"><span th:text="#{home.open}">Ouvrir</span> <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+    </div>
+
+    <h2 class="section-title" th:text="#{home.upcoming}">Prochaines sessions</h2>
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr>
+                    <th th:text="#{field.description}">Description</th><th th:text="#{field.theme}">Thème</th>
+                    <th th:text="#{field.from}">Du</th><th th:text="#{field.to}">Au</th><th th:text="#{field.status}">Statut</th><th></th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="s : ${prochaines}">
+                    <td class="fw-semibold" th:text="${s.description}"></td>
+                    <td th:text="${s.theme.theme}"></td>
+                    <td th:text="${#temporals.format(s.dateDebut, 'dd MMM yyyy')}"></td>
+                    <td th:text="${#temporals.format(s.dateFin, 'dd MMM yyyy')}"></td>
+                    <td><th:block th:replace="~{fragments/parts :: statut(${s})}"></th:block></td>
+                    <td class="table-actions"><a class="btn-icon" th:href="@{/sessions/voir/{id}(id=${s.id})}" th:title="#{btn.details}"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(prochaines)}"><td colspan="6" class="empty" th:text="#{home.noUpcoming}">Aucune session à venir.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

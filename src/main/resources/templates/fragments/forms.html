@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="text(field, label)" class="mb-3">
+    <label class="form-label" th:for="${field}" th:text="#{${label}}">Label</label>
+    <input type="text" class="form-control" th:field="*{__${field}__}" th:errorclass="is-invalid">
+    <div class="invalid-feedback" th:errors="*{__${field}__}"></div>
+</div>
+
+<div th:fragment="email(field, label)" class="mb-3">
+    <label class="form-label" th:for="${field}" th:text="#{${label}}">Label</label>
+    <input type="email" class="form-control" th:field="*{__${field}__}" th:errorclass="is-invalid" autocomplete="off">
+    <div class="invalid-feedback" th:errors="*{__${field}__}"></div>
+</div>
+
+<div th:fragment="date(field, label)" class="mb-3">
+    <label class="form-label" th:for="${field}" th:text="#{${label}}">Label</label>
+    <input type="date" class="form-control" th:field="*{__${field}__}" th:errorclass="is-invalid">
+    <div class="invalid-feedback" th:errors="*{__${field}__}"></div>
+</div>
+
+<th:block th:fragment="globalErrors">
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+</th:block>
+
+</body>
+</html>

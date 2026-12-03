@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{err.404.title}">Erreur</title></head>
+<body>
+<section>
+    <div class="panel form-panel text-center mx-auto py-5">
+        <div class="display-1 fw-bold text-muted">404</div>
+        <h1 class="h3 mt-2" th:text="#{err.404.title}">Erreur</h1>
+        <p class="text-muted" th:text="#{err.404.text}">Texte</p>
+        <a class="btn btn-primary" th:href="@{/}"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Accueil</span></a>
+    </div>
+</section>
+</body>
+</html>

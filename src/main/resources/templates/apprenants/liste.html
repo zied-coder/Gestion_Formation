@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{learner.title}">Apprenants</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{learner.title}">Gestion des apprenants</h1>
+        <a class="btn btn-primary" th:href="@{/apprenants/nouveau}"><i class="bi bi-plus-lg"></i> <span th:text="#{learner.new}">Nouvel apprenant</span></a>
+    </div>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="search-box"><i class="bi bi-search"></i><input type="search" class="form-control" data-table-filter="#tbl" th:placeholder="#{common.filter}"></div>
+            <span class="badge-soft blue" th:text="${#lists.size(apprenants)}">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table" id="tbl">
+                <thead><tr>
+                    <th th:text="#{field.learner}">Apprenant</th><th th:text="#{field.number}">N°</th><th th:text="#{field.cin}">CIN</th>
+                    <th th:text="#{field.email}">Email</th><th th:text="#{field.firstEnrollment}">Inscription</th><th class="table-actions" th:text="#{common.actions}">Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="a : ${apprenants}" data-row>
+                    <td><div class="d-flex align-items-center">
+                        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(a.prenom, 0, 1) + #strings.substring(a.nom, 0, 1))}">AB</span>
+                        <span class="fw-semibold" th:text="${a.prenom + ' ' + a.nom}"></span>
+                    </div></td>
+                    <td><span class="badge-soft blue" th:text="${a.numero}"></span></td>
+                    <td th:text="${a.cin}"></td>
+                    <td th:text="${a.email}"></td>
+                    <td th:text="${#temporals.format(a.datePremiereInscription, 'dd MMM yyyy')}"></td>
+                    <td class="table-actions">
+                        <a class="btn-icon" th:href="@{/apprenants/{id}/modifier(id=${a.id})}" th:title="#{btn.edit}"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/apprenants/{id}/supprimer(id=${a.id})}" method="post" th:attr="data-confirm=#{common.confirmDelete}">
+                            <button type="submit" class="btn-icon danger" th:title="#{btn.delete}"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(apprenants)}"><td colspan="6" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

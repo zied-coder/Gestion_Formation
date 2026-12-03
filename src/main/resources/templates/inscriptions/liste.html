@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{enroll.title}">Inscriptions</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{enroll.title}">Inscriptions</h1>
+        <a class="btn btn-primary" th:href="@{/inscriptions/nouveau}"><i class="bi bi-plus-lg"></i> <span th:text="#{enroll.new}">Nouvelle inscription</span></a>
+    </div>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="search-box"><i class="bi bi-search"></i><input type="search" class="form-control" data-table-filter="#tbl" th:placeholder="#{common.filter}"></div>
+            <span class="badge-soft blue" th:text="${#lists.size(inscriptions)}">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table" id="tbl">
+                <thead><tr>
+                    <th th:text="#{field.learner}">Apprenant</th><th th:text="#{field.session}">Session</th><th th:text="#{field.theme}">Thème</th>
+                    <th th:text="#{field.enrollmentDate}">Date</th><th class="table-actions" th:text="#{common.actions}">Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="i : ${inscriptions}" data-row>
+                    <td><div class="d-flex align-items-center">
+                        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(i.apprenant.prenom, 0, 1) + #strings.substring(i.apprenant.nom, 0, 1))}">AB</span>
+                        <span class="fw-semibold" th:text="${i.apprenant.nomComplet}"></span>
+                    </div></td>
+                    <td th:text="${i.session.description}"></td>
+                    <td th:text="${i.session.theme.theme}"></td>
+                    <td th:text="${#temporals.format(i.dateInscription, 'dd MMM yyyy')}"></td>
+                    <td class="table-actions">
+                        <form class="d-inline" th:action="@{/inscriptions/{id}/supprimer(id=${i.id})}" method="post" th:attr="data-confirm=#{common.confirmDelete}">
+                            <button type="submit" class="btn-icon danger" th:title="#{btn.delete}"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(inscriptions)}"><td colspan="5" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

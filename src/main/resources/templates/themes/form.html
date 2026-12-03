@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="${themeFormation.id == null} ? #{theme.new} : #{theme.edit}">Thème</title></head>
+<body>
+<section>
+    <div class="page-head"><h1 th:text="${themeFormation.id == null} ? #{theme.new} : #{theme.edit}">Thème</h1></div>
+    <form th:action="@{/themes/enregistrer}" th:object="${themeFormation}" method="post" class="panel form-panel" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div th:replace="~{fragments/forms :: text('theme','field.theme')}"></div>
+        <div th:replace="~{fragments/forms :: text('motsCles','field.keywords')}"></div>
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> <span th:text="#{btn.save}">Enregistrer</span></button>
+            <a class="btn btn-outline-secondary" th:href="@{/themes}" th:text="#{btn.cancel}">Annuler</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

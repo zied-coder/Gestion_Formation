@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{session.details}">Détails</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <h1 th:text="#{session.details}">Détails de la session</h1>
+        <th:block th:replace="~{fragments/parts :: statut(${sessionFormation})}"></th:block>
+    </div>
+    <div class="panel form-panel mb-4" style="max-width:none">
+        <dl class="row mb-0">
+            <dt class="col-sm-3" th:text="#{field.description}">Description</dt><dd class="col-sm-9" th:text="${sessionFormation.description}"></dd>
+            <dt class="col-sm-3" th:text="#{field.theme}">Thème</dt><dd class="col-sm-9" th:text="${sessionFormation.theme.theme}"></dd>
+            <dt class="col-sm-3" th:text="#{field.startDate}">Début</dt><dd class="col-sm-9" th:text="${#temporals.format(sessionFormation.dateDebut, 'dd MMMM yyyy')}"></dd>
+            <dt class="col-sm-3" th:text="#{field.endDate}">Fin</dt><dd class="col-sm-9" th:text="${#temporals.format(sessionFormation.dateFin, 'dd MMMM yyyy')}"></dd>
+            <dt class="col-sm-3" th:text="#{field.trainer}">Formateur</dt><dd class="col-sm-9 mb-0" th:text="${sessionFormation.formateur != null} ? ${sessionFormation.formateur.nomComplet} : '-'"></dd>
+        </dl>
+    </div>
+    <h2 class="section-title mt-0" th:text="#{session.enrolledList(${#lists.size(sessionFormation.inscriptions)})}">Apprenants inscrits</h2>
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th th:text="#{field.number}">N°</th><th th:text="#{field.lastname}">Nom</th><th th:text="#{field.firstname}">Prénom</th><th th:text="#{field.enrollmentDate}">Date</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${sessionFormation.inscriptions}">
+                    <td><span class="badge-soft blue" th:text="${i.apprenant.numero}"></span></td>
+                    <td th:text="${i.apprenant.nom}"></td>
+                    <td th:text="${i.apprenant.prenom}"></td>
+                    <td th:text="${#temporals.format(i.dateInscription, 'dd MMM yyyy')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessionFormation.inscriptions)}"><td colspan="4" class="empty" th:text="#{common.empty}">Vide</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" th:href="@{/sessions}"><i class="bi bi-arrow-left"></i> <span th:text="#{btn.back}">Retour</span></a>
+</section>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/auth :: authShell(~{::title}, ~{::section})}">
+<head><title th:text="#{auth.forgot.title}">Mot de passe oublié</title></head>
+<body>
+<section>
+    <h1 th:text="#{auth.forgot.title}">Mot de passe oublié</h1>
+    <p class="sub" th:text="#{auth.forgot.subtitle}">Saisissez votre email.</p>
+    <th:block th:replace="~{fragments/parts :: messages}"></th:block>
+
+    <form th:action="@{/forgot-password}" th:object="${forgotForm}" method="post" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        </div>
+        <div class="input-icon">
+            <i class="bi bi-envelope-fill lead-icon"></i>
+            <input type="email" class="form-control" th:field="*{email}" th:placeholder="#{auth.email}" th:errorclass="is-invalid" autocomplete="email" autofocus>
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+        <div class="cf-turnstile" th:if="${turnstileEnabled}" th:attr="data-sitekey=${turnstileSiteKey}" data-theme="auto"></div>
+        <div class="auth-links">
+            <a th:href="@{/login}"><i class="bi bi-arrow-left"></i> <span th:text="#{auth.forgot.back}">Retour</span></a>
+            <button type="submit" class="btn btn-cta"><i class="bi bi-send-fill"></i> <span th:text="#{auth.forgot.submit}">Envoyer</span></button>
+        </div>
+    </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/auth :: authShell(~{::title}, ~{::section})}">
+<head><title th:text="#{auth.register.title}">Créer un compte</title></head>
+<body>
+<section>
+    <h1 th:text="#{auth.register.title}">Créer un compte</h1>
+    <p class="sub" th:text="#{auth.register.subtitle}">Rejoignez la plateforme.</p>
+
+    <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        </div>
+
+        <div class="input-icon">
+            <i class="bi bi-person-fill lead-icon"></i>
+            <input type="text" class="form-control" th:field="*{username}" th:placeholder="#{auth.username.new}" th:errorclass="is-invalid" autocomplete="username">
+            <div class="invalid-feedback" th:errors="*{username}"></div>
+        </div>
+        <div class="input-icon">
+            <i class="bi bi-envelope-fill lead-icon"></i>
+            <input type="email" class="form-control" th:field="*{email}" th:placeholder="#{auth.email}" th:errorclass="is-invalid" autocomplete="email">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+        <div class="input-icon mb-1">
+            <i class="bi bi-lock-fill lead-icon"></i>
+            <input type="password" class="form-control" id="password" th:field="*{password}" th:placeholder="#{auth.password}" th:errorclass="is-invalid" autocomplete="new-password" data-pw-new>
+            <button type="button" class="toggle-pw" data-toggle-password="password" th:title="#{ui.password.show}"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback" th:errors="*{password}"></div>
+        </div>
+        <div class="pw-meter" id="pwMeter"><span></span></div>
+        <div class="pw-label" id="pwLabel" th:attr="data-weak=#{pwd.weak},data-medium=#{pwd.medium},data-strong=#{pwd.strong}"></div>
+        <ul class="pw-rules mb-3">
+            <li data-rule="length"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.length}">8</span></li>
+            <li data-rule="upper"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.upper}">A</span></li>
+            <li data-rule="lower"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.lower}">a</span></li>
+            <li data-rule="digit"><i class="bi bi-circle"></i><span th:text="#{pwd.rule.digit}">1</span></li>
+        </ul>
+        <div class="input-icon mb-1">
+            <i class="bi bi-shield-lock-fill lead-icon"></i>
+            <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" th:placeholder="#{auth.confirm}" th:errorclass="is-invalid" autocomplete="new-password" data-pw-confirm>
+            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+        </div>
+        <div class="pw-label mb-2" id="pwMatch" th:attr="data-ok=#{pwd.match},data-ko=#{pwd.nomatch}"></div>
+
+        <div class="cf-turnstile" th:if="${turnstileEnabled}" th:attr="data-sitekey=${turnstileSiteKey}" data-theme="auto"></div>
+
+        <div class="auth-links">
+            <span>
+                <span class="text-muted" th:text="#{auth.hasaccount}">Déjà un compte ?</span>
+                <a class="fw-semibold" th:href="@{/login}" th:text="#{auth.login.title}">Se connecter</a>
+            </span>
+            <button type="submit" class="btn btn-cta"><i class="bi bi-person-plus-fill"></i> <span th:text="#{auth.register.submit}">S’inscrire</span></button>
+        </div>
+    </form>
+    <div class="secure-note"><i class="bi bi-shield-lock-fill"></i><span th:text="#{auth.secured}">Protégé</span></div>
+</section>
+</body>
+</html>
