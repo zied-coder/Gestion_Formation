@@ -7,6 +7,7 @@ import com.esprit.formations.repository.FormateurRepository;
 import com.esprit.formations.repository.InscriptionRepository;
 import com.esprit.formations.repository.SessionFormationRepository;
 import com.esprit.formations.repository.ThemeFormationRepository;
+import com.esprit.formations.service.SessionRules;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -24,13 +25,16 @@ public class SessionController {
     private final ThemeFormationRepository themes;
     private final FormateurRepository formateurs;
     private final InscriptionRepository inscriptions;
+    private final SessionRules rules;
 
     public SessionController(SessionFormationRepository sessions, ThemeFormationRepository themes,
-                             FormateurRepository formateurs, InscriptionRepository inscriptions) {
+                             FormateurRepository formateurs, InscriptionRepository inscriptions,
+                             SessionRules rules) {
         this.sessions = sessions;
         this.themes = themes;
         this.formateurs = formateurs;
         this.inscriptions = inscriptions;
+        this.rules = rules;
     }
 
     private void remplirListes(Model model) {
@@ -83,17 +87,7 @@ public class SessionController {
     @PostMapping("/enregistrer")
     public String enregistrer(@Valid @ModelAttribute("sessionFormation") SessionFormation session,
                               BindingResult result, Model model, RedirectAttributes ra) {
-        if (session.getTheme() == null || session.getTheme().getId() == null) {
-            result.rejectValue("theme", "error.theme.required");
-        }
-        if (session.getDateDebut() != null && session.getDateFin() != null
-                && session.getDateFin().isBefore(session.getDateDebut())) {
-            result.rejectValue("dateFin", "error.date.order");
-        }
-        if (!result.hasFieldErrors("dateFin") && session.getDateDebut() != null && session.getDateFin() != null
-                && java.time.temporal.ChronoUnit.DAYS.between(session.getDateDebut(), session.getDateFin()) > 365) {
-            result.rejectValue("dateFin", "error.session.duration");
-        }
+        rules.verifier(session, result);
         if (session.getFormateur() != null && session.getFormateur().getId() == null) {
             session.setFormateur(null);
         }

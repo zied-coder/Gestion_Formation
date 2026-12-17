@@ -41,6 +41,30 @@
     });
   });
 
+  // ---- Copier un texte (ex. jeton JWT) dans le presse-papiers ----
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var source = document.querySelector(btn.getAttribute('data-copy'));
+      if (!source) return;
+      var texte = source.value || source.textContent;
+      var label = btn.querySelector('span');
+      var initial = label ? label.textContent : '';
+      function fait() {
+        if (!label) return;
+        label.textContent = btn.getAttribute('data-copied') || initial;
+        setTimeout(function () { label.textContent = initial; }, 1600);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texte).then(fait);
+      } else {
+        source.classList.remove('visually-hidden');
+        source.select();
+        try { document.execCommand('copy'); fait(); } catch (e) { /* ignore */ }
+        source.classList.add('visually-hidden');
+      }
+    });
+  });
+
   // ---- Afficher / masquer le mot de passe ----
   document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
     btn.addEventListener('click', function () {
