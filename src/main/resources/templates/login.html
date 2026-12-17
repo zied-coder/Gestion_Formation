@@ -9,6 +9,7 @@
     <div class="alert alert-danger" th:if="${param.error}" th:text="#{auth.error}"></div>
     <div class="alert alert-danger" th:if="${param.locked}" th:text="#{auth.locked}"></div>
     <div class="alert alert-danger" th:if="${param.captcha}" th:text="#{auth.captcha}"></div>
+    <div class="alert alert-danger" th:if="${param.containsKey('sso-error')}" th:text="#{auth.sso.error}"></div>
     <div class="alert alert-info" th:if="${param.logout}" th:text="#{auth.logout}"></div>
     <div class="alert alert-success" th:if="${param.registered}" th:text="#{auth.registered}"></div>
     <div class="alert alert-success" th:if="${param.reset}" th:text="#{auth.reset.done}"></div>
@@ -36,6 +37,13 @@
         </div>
     </form>
 
+    <th:block th:if="${keycloakEnabled}">
+        <div class="auth-divider"><span th:text="#{auth.or}">ou</span></div>
+        <a class="btn btn-sso w-100" th:href="@{/oauth2/authorization/keycloak}">
+            <i class="bi bi-shield-lock"></i> <span th:text="#{auth.sso}">Se connecter avec Keycloak (SSO)</span>
+        </a>
+    </th:block>
+
     <p class="mt-4 mb-0">
         <span class="text-muted" th:text="#{auth.noaccount}">Pas encore de compte ?</span>
         <a class="fw-semibold" th:href="@{/register}" th:text="#{auth.register.link}">Créer un compte</a>
@@ -44,6 +52,7 @@
     <div class="demo-box">
         <strong th:text="#{auth.demo}">Comptes de démonstration</strong><br>
         <code>admin</code> / <code>admin123</code> &nbsp;·&nbsp; <code>user</code> / <code>user123</code>
+        <span th:if="${keycloakEnabled}"><br><span th:text="#{auth.demo.keycloak}">Mêmes comptes dans Keycloak.</span></span>
     </div>
     <div class="secure-note"><i class="bi bi-shield-lock-fill"></i><span th:text="#{auth.secured}">Connexion protégée</span></div>
 </section>

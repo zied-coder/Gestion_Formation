@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "Gestion des formations - API JWT / Keycloak",
+    "description": "1) Executez une requete du dossier \"1. Obtenir un jeton\" : le jeton est memorise automatiquement dans la variable {{token}}.\n2) Toutes les requetes suivantes envoient \"Authorization: Bearer {{token}}\".\n\nPrerequis : application sur http://localhost:8081 et Keycloak sur http://localhost:8180 (docker compose up -d keycloak).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "keycloakUrl", "value": "http://localhost:8180" },
+    { "key": "realm", "value": "formations" },
+    { "key": "token", "value": "" },
+    { "key": "themeId", "value": "" },
+    { "key": "sessionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Obtenir un jeton",
+      "item": [
+        {
+          "name": "Application - login admin (JWT RS256)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 + access_token', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a('string'); });",
+            "pm.collectionVariables.set('token', pm.response.json().access_token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Application - login user (JWT RS256)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('token', pm.response.json().access_token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Keycloak - jeton admin (password grant)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 + access_token', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a('string'); });",
+            "pm.collectionVariables.set('token', pm.response.json().access_token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "description": "Le \"password grant\" sert uniquement aux tests. Une application reelle utilise le flux Authorization Code + PKCE (onglet Authorization de Postman > OAuth 2.0, ou Swagger UI).",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "formations-api" },
+                { "key": "username", "value": "admin" },
+                { "key": "password", "value": "admin123" }
+              ]
+            },
+            "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Keycloak - jeton user (password grant)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('token', pm.response.json().access_token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "formations-api" },
+                { "key": "username", "value": "user" },
+                { "key": "password", "value": "user123" }
+              ]
+            },
+            "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Cle publique de l'application (JWKS)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/auth/jwks" }
+        }
+      ]
+    },
+    {
+      "name": "2. API (avec le jeton)",
+      "item": [
+        {
+          "name": "Qui suis-je ? (lit le jeton)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "console.log('Source du jeton :', pm.response.json().source, '- roles :', pm.response.json().roles);"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        },
+        { "name": "Statistiques (USER)", "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" } },
+        { "name": "Liste des themes (USER)", "request": { "method": "GET", "url": "{{baseUrl}}/api/themes" } },
+        {
+          "name": "Creer un theme (ADMIN)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created (ADMIN) ou 403 (USER)', () => pm.expect(pm.response.code).to.be.oneOf([201, 403]));",
+            "if (pm.response.code === 201) pm.collectionVariables.set('themeId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"theme\": \"Developpement Web avec Spring\",\n  \"motsCles\": \"spring, java, web\"\n}" },
+            "url": "{{baseUrl}}/api/themes"
+          }
+        },
+        {
+          "name": "Creer une session (ADMIN)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 201) pm.collectionVariables.set('sessionId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Developpement d'applications Web avec Spring Boot\",\n  \"dateDebut\": \"2026-11-02\",\n  \"dateFin\": \"2026-11-13\",\n  \"themeId\": {{themeId}}\n}" },
+            "url": "{{baseUrl}}/api/sessions"
+          }
+        },
+        {
+          "name": "Rechercher : theme + periode (USER)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions?themeId={{themeId}}&du=2026-11-01&au=2026-11-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions"],
+              "query": [
+                { "key": "themeId", "value": "{{themeId}}" },
+                { "key": "du", "value": "2026-11-01" },
+                { "key": "au", "value": "2026-11-30" }
+              ]
+            }
+          }
+        },
+        { "name": "Detail d'une session (USER)", "request": { "method": "GET", "url": "{{baseUrl}}/api/sessions/{{sessionId}}" } },
+        { "name": "Apprenants (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/api/apprenants" } },
+        {
+          "name": "Inscrire l'apprenant 1 (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"apprenantId\": 1,\n  \"sessionId\": {{sessionId}}\n}" },
+            "url": "{{baseUrl}}/api/inscriptions"
+          }
+        },
+        { "name": "Inscriptions (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/api/inscriptions" } },
+        { "name": "Supprimer la session (ADMIN)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/sessions/{{sessionId}}" } },
+        { "name": "Supprimer le theme (ADMIN)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/themes/{{themeId}}" } }
+      ]
+    },
+    {
+      "name": "3. Cas refuses (demonstration)",
+      "item": [
+        {
+          "name": "Sans jeton -> 401",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('401', () => pm.response.to.have.status(401));"
+          ] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/themes" }
+        },
+        {
+          "name": "Jeton falsifie -> 401",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('401', () => pm.response.to.have.status(401));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwODEiLCJyb2xlcyI6WyJBRE1JTiJdfQ.c2lnbmF0dXJlLWZhdXNzZQ", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/themes"
+          }
+        },
+        {
+          "name": "USER tente de creer un theme -> 403 (obtenir d'abord un jeton user)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"theme\": \"Theme interdit\"\n}" },
+            "url": "{{baseUrl}}/api/themes"
+          }
+        },
+        {
+          "name": "Validation -> 400 (messages en anglais)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"abc\",\n  \"dateDebut\": \"2026-11-13\",\n  \"dateFin\": \"2026-11-02\"\n}" },
+            "url": "{{baseUrl}}/api/sessions"
+          }
+        }
+      ]
+    }
+  ]
+}

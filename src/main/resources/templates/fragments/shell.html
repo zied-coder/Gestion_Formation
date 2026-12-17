@@ -30,14 +30,19 @@
             <a class="side-link" th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/inscriptions')} ? 'active'" th:href="@{/inscriptions}"><i class="bi bi-journal-check"></i><span th:text="#{nav.enrollments}">Inscriptions</span></a>
         </th:block>
 
-        <div class="sidebar-user">
+        <div class="nav-label" th:text="#{nav.security}">Sécurité &amp; API</div>
+        <a class="side-link" th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/profil')} ? 'active'" th:href="@{/profil}"><i class="bi bi-key"></i><span th:text="#{nav.profile}">Mon profil &amp; jeton JWT</span></a>
+        <a class="side-link" th:href="@{/swagger-ui.html}" target="_blank" rel="noopener"><i class="bi bi-braces"></i><span th:text="#{nav.apiDocs}">Documentation API</span><i class="bi bi-box-arrow-up-right ms-auto small"></i></a>
+
+        <a class="sidebar-user" th:href="@{/profil}">
             <span class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">A</span>
             <div>
                 <div class="name" sec:authentication="name">admin</div>
                 <div class="role" sec:authorize="hasRole('ADMIN')" th:text="#{role.ADMIN}">Administrateur</div>
                 <div class="role" sec:authorize="!hasRole('ADMIN')" th:text="#{role.USER}">Utilisateur</div>
             </div>
-        </div>
+            <span class="sso-badge" th:if="${authSource == 'keycloak'}" th:title="#{profile.source.keycloak}">SSO</span>
+        </a>
     </aside>
     <div class="backdrop" id="backdrop"></div>
 

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/shell :: shell(~{::title}, ~{::section})}">
+<head><title th:text="#{profile.title}">Mon profil</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <h1 th:text="#{profile.title}">Mon profil</h1>
+            <p class="text-muted mb-0" th:text="#{profile.subtitle}">Identité, rôles et jeton d'accès JWT</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">
+            <i class="bi bi-braces"></i> <span th:text="#{profile.swagger}">Ouvrir Swagger UI</span>
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <!-- Identite -->
+        <div class="col-lg-4">
+            <div class="panel p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="user-avatar lg" th:text="${#strings.toUpperCase(#strings.substring(username, 0, 1))}">A</span>
+                    <div>
+                        <div class="fw-bold fs-5" th:text="${fullName != null ? fullName : username}">admin</div>
+                        <div class="text-muted small" th:text="${email}">admin@formations.tn</div>
+                    </div>
+                </div>
+                <dl class="kv">
+                    <dt th:text="#{profile.username}">Nom d'utilisateur</dt>
+                    <dd><code th:text="${username}">admin</code></dd>
+                    <dt th:text="#{profile.roles}">Rôles</dt>
+                    <dd>
+                        <span th:each="r : ${roles}" class="badge-soft me-1" th:classappend="${r == 'ADMIN'} ? 'blue' : 'green'" th:text="${r}">ADMIN</span>
+                        <span th:if="${#lists.isEmpty(roles)}" class="text-muted">-</span>
+                    </dd>
+                    <dt th:text="#{profile.source}">Connexion</dt>
+                    <dd th:switch="${authSource}">
+                        <span th:case="'keycloak'" class="badge-soft blue"><i class="bi bi-shield-lock"></i> <span th:text="#{profile.source.keycloak}">Keycloak SSO</span></span>
+                        <span th:case="*" class="badge-soft gray"><i class="bi bi-person-lock"></i> <span th:text="#{profile.source.local}">Compte local</span></span>
+                    </dd>
+                </dl>
+                <div class="flow-note">
+                    <i class="bi bi-info-circle"></i>
+                    <span th:if="${authSource == 'keycloak'}" th:text="#{profile.flow.keycloak}">...</span>
+                    <span th:unless="${authSource == 'keycloak'}" th:text="#{profile.flow.local}">...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jeton JWT -->
+        <div class="col-lg-8">
+            <div class="panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1 flex-wrap">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-key"></i> <span th:text="#{profile.token.title}">Jeton d'accès (JWT)</span></h2>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" th:if="${token}" data-copy="#jwtRaw"
+                            th:attr="data-copied=#{profile.token.copied}">
+                        <i class="bi bi-clipboard"></i> <span th:text="#{profile.token.copy}">Copier</span>
+                    </button>
+                </div>
+                <p class="text-muted small mb-3">
+                    <span th:if="${authSource == 'keycloak'}" th:text="#{profile.token.keycloak}">Jeton émis par Keycloak.</span>
+                    <span th:unless="${authSource == 'keycloak'}" th:text="#{profile.token.local(${tokenMinutes})}">Jeton émis par l'application.</span>
+                </p>
+
+                <div class="alert alert-warning" th:unless="${token}" th:text="#{profile.token.unavailable}">Jeton indisponible.</div>
+
+                <th:block th:if="${token}">
+                    <textarea id="jwtRaw" class="visually-hidden" readonly th:text="${token.raw}"></textarea>
+                    <div class="jwt-legend">
+                        <span class="jwt-h">HEADER</span><span class="jwt-p">PAYLOAD</span><span class="jwt-s">SIGNATURE</span>
+                    </div>
+                    <div class="jwt-raw"><span class="jwt-h" th:text="${token.header}"></span>.<span class="jwt-p" th:text="${token.payload}"></span>.<span class="jwt-s" th:text="${token.signature}"></span></div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-5">
+                            <div class="code-label jwt-h" th:text="#{profile.token.header}">En-tête</div>
+                            <pre class="code-block" th:text="${token.headerJson}"></pre>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="code-label jwt-p" th:text="#{profile.token.payload}">Contenu</div>
+                            <pre class="code-block" th:text="${token.payloadJson}"></pre>
+                        </div>
+                    </div>
+
+                    <dl class="kv mt-2">
+                        <dt th:text="#{profile.token.issuer}">Émetteur</dt>
+                        <dd><code th:text="${token.issuer}"></code></dd>
+                        <dt th:text="#{profile.token.expires}">Expire le</dt>
+                        <dd th:text="${token.expiresAt != null} ? ${#temporals.format(token.expiresAt, 'dd/MM/yyyy HH:mm:ss')} : '-'"></dd>
+                    </dl>
+
+                    <div class="code-label" th:text="#{profile.token.try}">Tester l'API avec ce jeton</div>
+                    <pre class="code-block">curl -H "Authorization: Bearer $TOKEN" <span th:text="${apiBase}">http://localhost:8081</span>/api/auth/me</pre>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
